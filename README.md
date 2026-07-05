@@ -1,97 +1,68 @@
-🤖 Zoe // Local-First OS Agent
-"Alt + Space to command. Zero-latency. 100% Private."
+# 🤖 Zoe // Local-First OS Agent
+
+> "Alt + Space to command. Zero-latency. 100% Private."
+
 Zoe is a secure, high-performance, local-first AI assistant designed to control your operating system. Unlike simple chat interfaces, Zoe is built to manage files, execute terminal scripts, search project directory spaces, and run actions on your machine using natural language and voice commands.
+
 With a hybrid model orchestrator, Zoe leverages local LLMs (via Ollama) for fast, private intent classification and offline system tasks, while safely routing complex reasoning tasks to secured cloud engines (Claude 3.5 Sonnet, GPT-4o, Gemini 1.5 Pro) if cleared.
-⚡ Core Features
-🛡️ Secure Native Sandbox: A strictly guarded Tauri v2 execution pipeline that screens every natural language command and requires explicit user consent before executing destructive system actions.
-🔊 Local Audio Pipeline: Real-time, ultra-low-latency speech recognition running directly at the OS level (zero cloud leak).
-💾 Embedded Semantic Memory: Powered by native C-bindings with sqlite-vec. Zoe remembers project contents, system variables, and previous execution states locally using vector indexing.
-🔐 OS Key Vault Integration: Sensitive cloud API keys (Anthropic, OpenAI, Gemini) are stored natively inside macOS Keychain, Windows Credential Manager, or Linux libsecret via secure hardware-backed enclaves.
-⚡ Spotlight Summoner: Pinned globally to Alt + Space (or Option + Space on macOS) to instantly overlay and toggle app visibility with a zero-latency fade animation.
-📊 Ambient Terminal Stream: Real-time visualization of raw stdout, stderr, and execution state parameters directly underneath the AI response window.
-🛠️ The Architecture
-Zoe is engineered with a Rust-Mediated Sidecar Architecture to bypass the resource bloat of legacy Electron applications.
-                  +-----------------------------------------+
-                  |           React 19 / Vite 6             | (HTML/CSS/JS Viewports)
-                  |     - Custom Tailwind Glassmorphic      |
-                  +-----------------------------------------+
-                                       |
-                            Tauri v2 IPC Bridging
-                                       v
-                  +-----------------------------------------+
-                  |         Rust Native Orchestrator        | (lib.rs / main.rs)
-                  |     - Global Shortcut Handlers          |
-                  |     - Secure Enclave Retrieval          |
-                  +-----------------------------------------+
-                    /                  |                  \
-                   /                   |                   \
-                  v                    v                    v
-      +-----------------+      +---------------+      +-------------------+
-      | Local Vector DB |      |   OS Runner   |      | LLM Route Matrix  |
-      |   (sqlite-vec)  |      | (PowerShell / |      |  (Ollama Local /  |
-      |                 |      |  Bash Shell)  |      |   Secured Cloud)  |
-      +-----------------+      +---------------+      +-------------------+
 
+---
 
-Frontend: React 19, TypeScript, Tailwind CSS, Vite 6.
-Backend Orchestrator: Rust (Tauri v2).
-Local Model Brain: Ollama (llama3.1:8b).
-Memory Engine: Statically linked SQLite Vector search (sqlite-vec).
-🚀 Getting Started
-1. System Checkup
-Verify that you have Node.js and Rust installed on your machine. You can do this by running our automated diagnosis script:
-# Clone the repository
-git clone [https://github.com/your-username/zoe.git](https://github.com/your-username/zoe.git)
-cd zoe
+## ⚡ Core Features
 
-# Run the doctor script (Linux/macOS)
-chmod +x scripts/doctor.sh
-./scripts/doctor.sh
+*   **🛡️ Secure Native Sandbox:** A strictly guarded Tauri v2 execution pipeline that screens every natural language command and requires explicit user consent before executing destructive system actions.
+*   **🔊 Local Audio Pipeline:** Real-time, ultra-low-latency speech recognition running directly at the OS level (zero cloud leak).
+*   **💾 Embedded Semantic Memory:** Powered by native C-bindings with `sqlite-vec`. Zoe remembers project contents, system variables, and previous execution states locally using vector indexing.
+*   **🔐 OS Key Vault Integration:** Sensitive cloud API keys (Anthropic, OpenAI, Gemini) are stored natively inside macOS Keychain, Windows Credential Manager, or Linux libsecret via secure hardware-backed enclaves.
+*   **⚡ Spotlight Summoner:** Pinned globally to `Alt + Space` (or `Option + Space` on macOS) to instantly overlay and toggle app visibility with a zero-latency fade animation.
+*   **📊 Ambient Terminal Stream:** Real-time visualization of raw stdout, stderr, and execution state parameters directly underneath the AI response window.
 
+---
 
-2. Fast-Start Local Installation
-# Install frontend packages
-npm install
+## 🛠️ The Architecture
 
-# Build & launch the native development window environment
-npm run tauri dev
+Zoe is engineered with a **Rust-Mediated Sidecar Architecture** to bypass the resource bloat of legacy Electron applications.
 
+```text
++-----------------------------------------+
+|           React 19 / Vite 6             | (HTML/CSS/JS Viewports)
+|     - Custom Tailwind Glassmorphic      |
++-----------------------------------------+
+| Tauri v2 IPC Bridging                   |
++-----------------------------------------+
+|         Rust Native Orchestrator        | (lib.rs / main.rs)
+|     - Global Shortcut Handlers          |
+|     - Secure Enclave Retrieval          |
++-----------------------------------------+
+                  |
+         ---------+---------
+        /         |         \
++-----------------+ +---------------+ +-------------------+
+| Local Vector DB | |   OS Runner   | | LLM Route Matrix  |
+|   (sqlite-vec)  | | (Bash / PS)   | |  (Ollama/Cloud)   |
++-----------------+ +---------------+ +-------------------+
+```
 
-🎛️ Local vs. Cloud Performance Mapping
-Zoe distributes execution prompts across three structural performance tiers:
-Execution Level
-Suggested Model
-Scope
-Latency
-Data Privacy
-Tier 1 (Internal)
-Llama 3.1 (8B)
-Direct filesystem traversal, terminal commands, execution intent classification.
-<250ms
-100% Offline
-Tier 2 (Balanced)
-GPT-4o-mini
-Conversational history tracking and basic text operations.
-<1.2s
-API Bound
-Tier 3 (Deep Logic)
-Claude 3.5 Sonnet
-Codebase refactoring, directory structural architecture generation.
-<2.5s
-API Bound
+### Technical Stack
+* **Frontend:** React 19, TypeScript, Tailwind CSS, Vite 6.
+* **Backend Orchestrator:** Rust (Tauri v2).
+* **Local Model Brain:** Ollama (`llama3.1:8b`).
+* **Memory Engine:** Statically linked SQLite Vector search (`sqlite-vec`).
 
-🧱 Production Build & Deployment Pipeline
-This repository includes a multi-platform release builder (.github/workflows/release.yml) that triggers on tag sequences. It builds and signs universal production distributions automatically across environments:
-macOS: Native Universal App Bundle (.dmg wrapper for ARM64 and Intel).
-Windows: Microsoft Installer Package (.msi / .exe setup via NSIS).
-Linux: Standard Debian Package (.deb) and standalone Portable App (.AppImage).
-To compile a native standalone executable installer locally on your host machine:
-npm run tauri build
+---
 
+---
+### 🌌 Why Zoe?
+Because your OS should work for you, not the other way around. Zoe is built for the **privacy-first power user** who demands speed, local control, and a seamless interface. 
 
-🤝 Contributing
-We welcome contributions from system developers, AI researchers, and UI designers alike. To get involved:
-Fork this repository.
-Create a new topic branch: git checkout -b feature/awesome-addition.
-Commit your changes and open a Pull Request.
-Zoe is distributed under the MIT License. Control your system. Own your data.
+**Ready to start?** Clone the repo, run `cargo tauri dev`, and reclaim your workflow.
+
+---
+### 🤝 Join the Rebellion
+Zoe is under active development. If you're passionate about local-first AI, open-source tooling, or Rust development, we'd love your help:
+
+*   **Star the repo** to show your support.
+*   **Open an issue** to request a feature or report a bug.
+*   **Submit a PR** to help shape the future of OS interaction.
+
+*Let's build the future of computing, together.*
